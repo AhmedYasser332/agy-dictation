@@ -27,6 +27,16 @@ if __name__ == '__main__' and sys.argv[1:2] == ['--editor']:
     export_prompt(sys.argv[2])
     sys.exit(0)
 
+# ConPTY can allocate a visible console when its parent is a GUI process.
+# Give the tray worker a windowless console before creating any PTY.
+if __name__ == '__main__' and Path(sys.executable).stem.lower().startswith('pythonw'):
+    import subprocess
+    subprocess.Popen(
+        [str(Path(sys.executable).with_name('python.exe')), '-X', 'utf8', str(HOME / 'dictate.py')],
+        cwd=HOME, creationflags=subprocess.CREATE_NO_WINDOW,
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    sys.exit(0)
+
 sys.path.insert(0, str(HOME / 'deps'))
 from comtypes import COMError
 import psutil
